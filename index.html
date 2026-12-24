@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'self';">
+  <title>NEET CBT Practice Portal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='sans-serif' font-size='30' font-weight='700' fill='%23ffffff'%3EN%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/config.js" defer></script>
+  <script src="js/syllabus.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/profile.js" defer></script>
+  <script src="js/home.js" defer></script>
+  <script src="js/cbt.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</head>
+<body>
+
+  <!-- ====================================================================
+       GLOBAL FULLSCREEN LOADER (Startup & Seamless Refresh Recovery)
+       ==================================================================== -->
+  <div id="global-loader" class="global-loader hidden" role="status" aria-live="polite">
+    <div class="loader-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="global-loader-text" class="loader-text">Connecting to exam server...</p>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       GLOBAL TOAST NOTIFICATIONS (Zero window.alert)
+       ==================================================================== -->
+  <div id="toast-container" class="toast-container no-print" aria-live="polite" aria-atomic="true"></div>
+
+
+  <!-- ====================================================================
+       VIEW 1: HOMEPAGE — LIVE SCHEDULE HUB
+       ==================================================================== -->
+  <section id="view-home" class="app-view">
+    <header class="site-header no-print">
+      <div class="container header-inner">
+        <div class="brand-block">
+          <div class="brand-mark" aria-hidden="true">N</div>
+          <div class="brand-text-wrap">
+            <h1 id="portal-title-home" class="brand-title">NEET CBT Practice Portal</h1>
+            <p id="portal-subtitle-home" class="brand-subtitle">NEET 2027 Mastery Question Bank &amp; Realistic NTA CBT Practice</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="ist-clock-box" title="Authoritative Indian Standard Time synced from server">
+            <span class="ist-dot" aria-hidden="true"></span>
+            <span id="home-ist-clock" class="ist-clock-text">Syncing IST...</span>
+          </div>
+
+          <button type="button" id="btn-open-profile" class="btn btn-profile-top btn-sm" aria-label="Open Student Profile">
+            <svg class="icon-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
+            </svg>
+            <span id="top-profile-label">Profile</span>
+          </button>
+
+          <button type="button" id="btn-open-admin" class="btn btn-header-ghost btn-sm">Admin</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container home-main">
+      <!-- Setup / Connection Banner -->
+      <div id="home-banner" class="alert-banner hidden" role="alert"></div>
+
+      <!-- Minimal Live Question Bank & Profile Strip -->
+      <div id="home-overview-strip" class="overview-strip">
+        <div class="overview-metric">
+          <span class="meta-label">Permanent Question Bank</span>
+          <strong id="home-bank-total" class="overview-val">0 Questions</strong>
+        </div>
+        <div class="overview-metric">
+          <span class="meta-label">Subjects Loaded</span>
+          <strong id="home-bank-subjects" class="overview-val-sm">Physics 0 | Chemistry 0 | Biology 0</strong>
+        </div>
+        <div class="overview-metric">
+          <span class="meta-label">NEET 2027 Chapters &amp; Revision</span>
+          <button type="button" id="btn-home-open-chapters" class="btn btn-outline btn-xs">Open Chapter Tree &amp; Profile</button>
+        </div>
+      </div>
+
+      <!-- Filter Tabs + Server Status -->
+      <div class="home-toolbar">
+        <div id="home-filter-tabs" class="filter-tabs" role="tablist" aria-label="Filter scheduled tests">
+          <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">All Tests</button>
+          <button type="button" class="filter-tab" data-filter="live" role="tab" aria-selected="false">Live / Anytime</button>
+          <button type="button" class="filter-tab" data-filter="upcoming" role="tab" aria-selected="false">Upcoming</button>
+          <button type="button" class="filter-tab" data-filter="closed" role="tab" aria-selected="false">Completed</button>
+        </div>
+
+        <div class="home-toolbar-actions">
+          <span id="home-server-status" class="status-pill status-neutral">Connecting...</span>
+          <button type="button" id="btn-refresh-tests" class="btn btn-outline btn-sm">Refresh</button>
+        </div>
+      </div>
+
+      <!-- Scheduled & Random Tests Grid -->
+      <div id="home-tests-grid" class="tests-grid" aria-live="polite"></div>
+
+      <!-- Empty State -->
+      <div id="home-empty-state" class="empty-state hidden">
+        <h2 class="empty-state-title">No Scheduled Tests Right Now</h2>
+        <p id="home-empty-state-desc" class="empty-state-desc">Open your Profile to practice Permanent Fixed Chapter Tests and 3-Stage Revision Sections, or ask the administrator to schedule a random test.</p>
+      </div>
+    </main>
+
+    <footer class="site-footer no-print">
+      <div class="container footer-inner">
+        <span>Sealed Practice Portal • Zero Tracking • Zero Device Storage • Server-Synced IST</span>
+      </div>
+    </footer>
+  </section>
+
+
+  <!-- ====================================================================
+       VIEW 2: STUDENT PROFILE, MASTERY DASHBOARD, CHAPTER TREE & LEADERBOARD
+       ==================================================================== -->
+  <section id="view-profile" class="app-view hidden no-print">
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand-block">
+          <button type="button" id="btn-profile-home" class="btn btn-header-ghost btn-sm">Back to Portal</button>
+          <h2 class="header-page-title">Student Profile &amp; NEET 2027 Mastery</h2>
+        </div>
+
+        <div class="header-right">
+          <div class="ist-clock-box">
+            <span class="ist-dot" aria-hidden="true"></span>
+            <span id="profile-ist-clock" class="ist-clock-text">--:--:-- IST</span>
+          </div>
+          <button type="button" id="btn-profile-switch" class="btn btn-header-ghost btn-sm hidden">Switch Profile</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container profile-main">
+      <!-- Name-Only Profile Creation / Access Card (Zero Email, Zero Verification) -->
+      <div id="profile-entry-box" class="card profile-entry-card">
+        <h2 class="card-heading">Open or Create Your Profile</h2>
+        <p class="card-subtext">Enter your name to create a new profile or open your existing profile. No email, password, or external verification is required.</p>
+
+        <form id="form-profile-enter" class="stack-form" novalidate>
+          <div class="form-group">
+            <label for="input-profile-name" class="form-label">Your Name <span class="req">*</span></label>
+            <input type="text" id="input-profile-name" class="form-input" placeholder="Enter your full name" minlength="2" maxlength="80" autocomplete="off" required>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="input-profile-age" class="form-label">Age (Optional)</label>
+              <input type="number" id="input-profile-age" class="form-input" placeholder="Enter age (10 - 99)" min="10" max="99" step="1" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+              <label for="select-profile-exam" class="form-label">Target Exam (Optional)</label>
+              <select id="select-profile-exam" class="form-select">
+                <option value="">-- Select Target Exam --</option>
+                <option value="NEET UG 2027">NEET UG 2027</option>
+                <option value="NEET UG 2028">NEET UG 2028</option>
+                <option value="NEET UG Repeater / Dropper">NEET UG Repeater / Dropper</option>
+                <option value="Class 12 NEET Practice">Class 12 NEET Practice</option>
+                <option value="Class 11 NEET Practice">Class 11 NEET Practice</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="group-profile-exam-other" class="form-group hidden">
+            <label for="input-profile-exam-other" class="form-label">Specify Target Exam</label>
+            <input type="text" id="input-profile-exam-other" class="form-input" placeholder="Enter target exam" maxlength="80" autocomplete="off">
+          </div>
+
+          <div id="profile-entry-error" class="form-error hidden" role="alert"></div>
+
+          <button type="submit" id="btn-profile-enter" class="btn btn-primary btn-lg btn-block">Continue to Profile</button>
+        </form>
+      </div>
+
+      <!-- Active Profile Workspace (Own Profile OR Read-Only Friend Profile) -->
+      <div id="profile-workspace" class="hidden">
+        <!-- Read-Only Friend Viewing Banner -->
+        <div id="profile-friend-banner" class="friend-view-banner hidden">
+          <div>
+            <strong id="profile-friend-banner-title">Viewing Friend Profile</strong>
+            <span class="friend-view-sub">Read-only view of mastery progress, chapter results, and scorecards.</span>
+          </div>
+          <button type="button" id="btn-back-to-my-profile" class="btn btn-primary btn-sm">Back to My Profile</button>
+        </div>
+
+        <!-- Top Profile Identity & Dynamic Mastery Progress Card -->
+        <div class="card profile-hero-card">
+          <div class="profile-hero-top">
+            <div>
+              <h2 id="prof-display-name" class="profile-name-heading">--</h2>
+              <p id="prof-display-meta" class="profile-meta-line">--</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-prof-edit-meta" class="btn btn-outline btn-xs">Edit Details</button>
+              <button type="button" id="btn-prof-refresh" class="btn btn-outline btn-xs">Refresh</button>
+            </div>
+          </div>
+
+          <!-- Inline Optional Edit Age / Exam Form -->
+          <form id="form-prof-edit-meta" class="inline-meta-form hidden" novalidate>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="input-prof-edit-age" class="form-label">Age</label>
+                <input type="number" id="input-prof-edit-age" class="form-input" min="10" max="99" step="1" placeholder="Enter age">
+              </div>
+              <div class="form-group">
+                <label for="input-prof-edit-exam" class="form-label">Target Exam</label>
+                <input type="text" id="input-prof-edit-exam" class="form-input" maxlength="80" placeholder="e.g., NEET UG 2027">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" id="btn-prof-save-meta" class="btn btn-primary btn-xs">Save Details</button>
+              <button type="button" id="btn-prof-cancel-meta" class="btn btn-outline btn-xs">Cancel</button>
+            </div>
+          </form>
+
+          <!-- Dynamic Overall Mastery Progress Bar (Reads Live Bank Total from Google Sheets) -->
+          <div class="mastery-block">
+            <div class="mastery-header-row">
+              <div>
+                <span class="meta-label">Overall NEET Question Bank Mastery</span>
+                <strong id="prof-mastery-fraction" class="mastery-fraction-text">0 / 0 Questions Mastered</strong>
+              </div>
+              <strong id="prof-mastery-percent" class="mastery-pct-large">0%</strong>
+            </div>
+            <div class="progress-track progress-track-lg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prof-mastery-progressbar">
+              <div id="prof-mastery-bar-fill" class="progress-fill progress-fill-primary"></div>
+            </div>
+          </div>
+
+          <!-- Subject-Level Mastery Bars -->
+          <div class="subject-bars-grid">
+            <div class="subject-bar-card">
+              <div class="subject-bar-head">
+                <span>Physics</span>
+                <strong id="prof-bar-physics-text">0 / 0 (0%)</strong>
+              </div>
+              <div class="progress-track">
+                <div id="prof-bar-physics-fill" class="progress-fill progress-fill-slate"></div>
+              </div>
+            </div>
+
+            <div class="subject-bar-card">
+              <div class="subject-bar-head">
+                <span>Chemistry</span>
+                <strong id="prof-bar-chemistry-text">0 / 0 (0%)</strong>
+              </div>
+              <div class="progress-track">
+                <div id="prof-bar-chemistry-fill" class="progress-fill progress-fill-slate"></div>
+              </div>
+            </div>
+
+            <div class="subject-bar-card">
+              <div class="subject-bar-head">
+                <span>Biology</span>
+                <strong id="prof-bar-biology-text">0 / 0 (0%)</strong>
+              </div>
+              <div class="progress-track">
+                <div id="prof-bar-biology-fill" class="progress-fill progress-fill-slate"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile KPI & Revision Queue Summary Strip -->
+          <div class="profile-kpi-grid">
+            <div class="profile-kpi">
+              <span class="meta-label">Tests Taken</span>
+              <strong id="prof-stat-tests">0</strong>
+            </div>
+            <div class="profile-kpi">
+              <span class="meta-label">Overall Accuracy</span>
+              <strong id="prof-stat-accuracy">0%</strong>
+            </div>
+            <div class="profile-kpi">
+              <span class="meta-label">Chapters 100%</span>
+              <strong id="prof-stat-chapters-done">0 / 83</strong>
+            </div>
+            <div class="profile-kpi profile-kpi-wrong">
+              <span class="meta-label">Wrong (Rev 1)</span>
+              <strong id="prof-stat-rev-wrong">0</strong>
+            </div>
+            <div class="profile-kpi profile-kpi-weak">
+              <span class="meta-label">Weak (Rev 2)</span>
+              <strong id="prof-stat-rev-weak">0</strong>
+            </div>
+            <div class="profile-kpi profile-kpi-last">
+              <span class="meta-label">Last Before Correct</span>
+              <strong id="prof-stat-rev-last">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Sub-Navigation Tabs -->
+        <div id="profile-nav-tabs" class="admin-tabs" role="tablist">
+          <button type="button" class="admin-tab active" data-prof-tab="chapters" role="tab" aria-selected="true">NEET 2027 Chapters &amp; Revision</button>
+          <button type="button" class="admin-tab" data-prof-tab="friends" role="tab" aria-selected="false">Friends &amp; Leaderboard</button>
+          <button type="button" class="admin-tab" data-prof-tab="history" role="tab" aria-selected="false">All Preserved Results</button>
+        </div>
+
+        <!-- ================= PROFILE TAB 1: CHAPTER DIRECTORY TREE ================= -->
+        <div id="prof-panel-chapters" class="profile-tab-panel">
+          <div class="card tree-toolbar-card">
+            <div class="tree-toolbar">
+              <div class="form-group grow">
+                <label for="prof-chapter-search" class="form-label">Search NEET 2027 Chapters</label>
+                <input type="search" id="prof-chapter-search" class="form-input" placeholder="Search chapter or topic (e.g., Cell, Optics, GOC, Genetics)...">
+              </div>
+
+              <div class="form-group">
+                <label for="prof-subject-filter" class="form-label">Subject</label>
+                <select id="prof-subject-filter" class="form-select">
+                  <option value="all">All Subjects (83 Chapters)</option>
+                  <option value="Physics">Physics (29)</option>
+                  <option value="Chemistry">Chemistry (22)</option>
+                  <option value="Biology">Biology (32)</option>
+                </select>
+              </div>
+
+              <div class="btn-row align-end">
+                <label class="checkbox-inline compact-check" for="prof-chapter-only-loaded">
+                  <input type="checkbox" id="prof-chapter-only-loaded">
+                  <span>Only chapters with questions</span>
+                </label>
+                <button type="button" id="btn-tree-expand-all" class="btn btn-outline btn-xs">Expand All</button>
+                <button type="button" id="btn-tree-collapse-all" class="btn btn-outline btn-xs">Collapse All</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hierarchical Directory Tree: Subject -> Chapter -> (3-Stage Revision + Fixed Tests + Preserved Results) -->
+          <div id="prof-chapter-tree" class="chapter-tree"></div>
+        </div>
+
+        <!-- ================= PROFILE TAB 2: FRIENDS & COMPARISON LEADERBOARD ================= -->
+        <div id="prof-panel-friends" class="profile-tab-panel hidden">
+          <div id="prof-add-friend-card" class="card">
+            <h3 class="card-heading">Add a Friend to Your Leaderboard</h3>
+            <p class="card-subtext">Type the exact profile name of a friend who has created a profile on this portal. No friend requests are needed — click any friend on the leaderboard to view their complete profile and results.</p>
+
+            <form id="form-add-friend" class="friend-add-form" novalidate>
+              <div class="combobox-wrap grow">
+                <label for="input-friend-name" class="visually-hidden">Friend Profile Name</label>
+                <input type="text" id="input-friend-name" class="form-input" placeholder="Type friend's profile name..." maxlength="80" autocomplete="off">
+                <div id="friend-search-suggestions" class="combobox-dropdown hidden" role="listbox"></div>
+              </div>
+              <button type="submit" id="btn-add-friend" class="btn btn-primary">Add Friend</button>
+            </form>
+            <div id="friend-add-error" class="form-error hidden" role="alert"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h3 class="card-heading">Friends Mastery Leaderboard</h3>
+                <p id="prof-leaderboard-note" class="card-subtext">Ranked by unique NEET Question Bank questions mastered. Tap any name to inspect their full profile.</p>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Name</th>
+                    <th>Questions Mastered</th>
+                    <th>Progress</th>
+                    <th>Accuracy</th>
+                    <th>Tests</th>
+                    <th>Chapters 100%</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="prof-leaderboard-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= PROFILE TAB 3: COMPLETE PRESERVED RESULTS ================= -->
+        <div id="prof-panel-history" class="profile-tab-panel hidden">
+          <div class="card">
+            <div class="results-toolbar">
+              <div class="form-group grow">
+                <label for="prof-history-chapter-filter" class="form-label">Filter by Chapter</label>
+                <select id="prof-history-chapter-filter" class="form-select">
+                  <option value="">All Chapters</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="prof-history-type-filter" class="form-label">Test Type</label>
+                <select id="prof-history-type-filter" class="form-select">
+                  <option value="">All Types</option>
+                  <option value="fixed">Fixed Chapter Test</option>
+                  <option value="scheduled">Scheduled / Random Test</option>
+                  <option value="revision">Revision Evaluation</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date (IST)</th>
+                    <th>Chapter</th>
+                    <th>Test Name</th>
+                    <th>Type</th>
+                    <th>Att.</th>
+                    <th class="text-green">Correct</th>
+                    <th class="text-red">Wrong</th>
+                    <th>Left</th>
+                    <th>Marks</th>
+                    <th>Acc.</th>
+                    <th>Scorecard</th>
+                  </tr>
+                </thead>
+                <tbody id="prof-history-table-body"></tbody>
+              </table>
+            </div>
+
+            <div id="prof-history-empty" class="empty-state hidden">
+              <p>No test results match the current filter.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+
+  <!-- ====================================================================
+       VIEW 3: CANDIDATE REGISTRATION & NTA CBT INSTRUCTIONS
+       ==================================================================== -->
+  <section id="view-register" class="app-view hidden">
+    <header class="site-header no-print">
+      <div class="container header-inner">
+        <div class="brand-block">
+          <button type="button" id="btn-reg-back" class="btn btn-header-ghost btn-sm">Back</button>
+          <h2 class="header-page-title">Candidate Registration &amp; Instructions</h2>
+        </div>
+        <div class="ist-clock-box">
+          <span class="ist-dot" aria-hidden="true"></span>
+          <span id="reg-ist-clock" class="ist-clock-text">--:--:-- IST</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container register-main">
+      <div id="reg-test-summary" class="card test-summary-card">
+        <div class="test-summary-top">
+          <div class="badge-row">
+            <span id="reg-test-mode-badge" class="badge badge-live">Live Now</span>
+            <span id="reg-test-chapter-badge" class="badge badge-section">Chapter</span>
+          </div>
+          <h2 id="reg-test-title" class="reg-test-title">Test Title</h2>
+        </div>
+
+        <div class="reg-meta-grid">
+          <div class="reg-meta-item">
+            <span class="meta-label">Duration</span>
+            <strong id="reg-meta-duration">-- min</strong>
+          </div>
+          <div class="reg-meta-item">
+            <span class="meta-label">Total Questions</span>
+            <strong id="reg-meta-questions">--</strong>
+          </div>
+          <div class="reg-meta-item">
+            <span class="meta-label">Maximum Marks</span>
+            <strong id="reg-meta-max-marks">--</strong>
+          </div>
+          <div class="reg-meta-item">
+            <span class="meta-label">Marking Scheme</span>
+            <strong id="reg-meta-marking">+4 / -1</strong>
+          </div>
+        </div>
+        <div id="reg-meta-sections" class="section-chips-row"></div>
+      </div>
+
+      <div class="register-grid">
+        <div class="card">
+          <h3 class="card-heading">1. Candidate Details</h3>
+          <p class="card-subtext">Your Name automatically links this result to your Profile and NEET 2027 Chapter mastery progress.</p>
+
+          <form id="form-candidate-register" class="stack-form" novalidate>
+            <div class="form-group">
+              <label for="input-student-name" class="form-label">Full Name <span class="req">*</span></label>
+              <input type="text" id="input-student-name" class="form-input" placeholder="Enter your full name" minlength="2" maxlength="80" autocomplete="off" required>
+            </div>
+
+            <div class="form-group">
+              <label for="input-student-age" class="form-label">Age (Years) <span class="req">*</span></label>
+              <input type="number" id="input-student-age" class="form-input" placeholder="Enter your age" min="10" max="99" step="1" autocomplete="off" required>
+            </div>
+
+            <div class="form-group">
+              <label for="select-student-exam" class="form-label">Target Exam <span class="req">*</span></label>
+              <select id="select-student-exam" class="form-select" required>
+                <option value="">-- Select Target Exam --</option>
+                <option value="NEET UG 2027">NEET UG 2027</option>
+                <option value="NEET UG 2028">NEET UG 2028</option>
+                <option value="NEET UG Repeater / Dropper">NEET UG Repeater / Dropper</option>
+                <option value="Class 12 NEET Practice">Class 12 NEET Practice</option>
+                <option value="Class 11 NEET Practice">Class 11 NEET Practice</option>
+                <option value="OTHER">Other (Specify below)</option>
+              </select>
+            </div>
+
+            <div id="group-student-exam-other" class="form-group hidden">
+              <label for="input-student-exam-other" class="form-label">Specify Exam Name <span class="req">*</span></label>
+              <input type="text" id="input-student-exam-other" class="form-input" placeholder="Enter target exam name" maxlength="80" autocomplete="off">
+            </div>
+
+            <div id="reg-error-msg" class="form-error hidden" role="alert"></div>
+
+            <label class="checkbox-card" for="checkbox-agree-instructions">
+              <input type="checkbox" id="checkbox-agree-instructions">
+              <span>I have read and understood the NTA CBT instructions and marking scheme. I am ready to begin the timed practice test.</span>
+            </label>
+
+            <button type="submit" id="btn-start-exam" class="btn btn-primary btn-lg btn-block" disabled>
+              Start Practice Test
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 class="card-heading">2. NTA CBT Instructions</h3>
+          <ul class="instructions-list">
+            <li><strong>Server-Synced Timer:</strong> The countdown timer is anchored to Indian Standard Time on the server. When it reaches <strong>00:00:00</strong>, your test submits automatically.</li>
+            <li id="inst-marking-line"><strong>Marking Scheme:</strong> Correct answers award positive marks, incorrect answers deduct negative marks, and unattempted questions carry 0 marks.</li>
+            <li><strong>Live Server Auto-Save:</strong> Responses sync automatically to the server. If your browser refreshes accidentally, you remain inside the test right where you left off.</li>
+            <li><strong>3-Stage Revision Tracking:</strong> Wrong answers move automatically into this chapter's <strong>Wrong ( Revision 1 )</strong> section inside your Profile for targeted mastery.</li>
+            <li id="inst-save-mode-line"><strong>Navigation:</strong> Tap any question number in the palette (right sidebar on desktop, scrollable bottom strip on mobile) to jump directly to that question.</li>
+          </ul>
+
+          <h4 class="legend-heading">Question Palette Guide</h4>
+          <div class="legend-grid">
+            <div class="legend-item">
+              <span class="q-pill state-not_visited" aria-hidden="true">1</span>
+              <span>Not Visited</span>
+            </div>
+            <div class="legend-item">
+              <span class="q-pill state-not_answered" aria-hidden="true">2</span>
+              <span>Not Answered</span>
+            </div>
+            <div class="legend-item">
+              <span class="q-pill state-answered" aria-hidden="true">3</span>
+              <span>Answered (Counted)</span>
+            </div>
+            <div class="legend-item">
+              <span class="q-pill state-marked" aria-hidden="true">4</span>
+              <span>Marked for Review</span>
+            </div>
+            <div class="legend-item legend-item-wide">
+              <span class="q-pill state-answered_marked" aria-hidden="true">5</span>
+              <span>Answered &amp; Marked for Review (Counted)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+
+  <!-- ====================================================================
+       VIEW 4: CBT EXAM & REVISION INTERFACE
+       Desktop: Top Sections | Bottom-Left Question | Right Palette Sidebar
+       Mobile : Single-Line Top Sections | Middle Question | Bottom Scroll Strip
+       ==================================================================== -->
+  <section id="view-exam" class="app-view exam-view hidden">
+    <!-- Top Sticky Header -->
+    <header id="exam-header" class="exam-header no-print">
+      <div class="exam-header-left">
+        <span id="exam-test-title" class="exam-test-title">NEET Practice Test</span>
+        <span id="exam-student-pill" class="exam-student-pill">Candidate</span>
+      </div>
+
+      <div class="exam-header-right">
+        <!-- Live Accountability Button (Shows who else is taking this test live without leaving exam) -->
+        <button type="button" id="btn-exam-live-takers" class="live-takers-pill hidden" title="View candidates taking this test live">
+          <span class="live-pulse-dot" aria-hidden="true"></span>
+          <span id="exam-live-count">1 Live</span>
+        </button>
+
+        <span id="exam-sync-status" class="sync-pill sync-saved" title="Live server auto-save status">Saved</span>
+
+        <div id="exam-timer-box" class="exam-timer-box" aria-live="off">
+          <span id="exam-timer-label" class="timer-label">Time Left</span>
+          <strong id="exam-timer" class="exam-timer-value">00:00:00</strong>
+        </div>
+
+        <button type="button" id="btn-exam-submit-open" class="btn btn-danger btn-sm">Submit</button>
+      </div>
+    </header>
+
+    <!-- Top Section Bar (Strict single horizontal line on mobile; full-width tabs on desktop) -->
+    <nav id="exam-section-bar" class="exam-section-bar no-print" aria-label="Exam Sections">
+      <div id="exam-section-tabs" class="exam-section-tabs" role="tablist"></div>
+    </nav>
+
+    <!-- Main CBT Split Layout -->
+    <div id="exam-main-layout" class="exam-main-layout">
+      <!-- Bottom-Left Main Question Workspace -->
+      <main id="exam-question-pane" class="exam-question-pane">
+        <div class="exam-q-topbar">
+          <div class="exam-q-topbar-left">
+            <h2 id="exam-q-number" class="exam-q-number">Question 1</h2>
+            <span id="exam-q-section-tag" class="badge badge-section">Section</span>
+            <span id="exam-q-topic-tag" class="badge badge-topic hidden">Topic</span>
+            <!-- Persistent Wrong Counter shown directly in front of the question -->
+            <span id="exam-q-wrong-count" class="badge badge-wrong-counter hidden" title="Total times this question was answered incorrectly">Wrong: 0x</span>
+          </div>
+          <span id="exam-q-marks-badge" class="badge badge-marks">+4 / -1</span>
+        </div>
+
+        <!-- Scrollable Question, Optional Diagram & 4 Options -->
+        <div id="exam-q-scroll" class="exam-q-scroll">
+          <div id="exam-q-text" class="exam-q-text"></div>
+
+          <div id="exam-q-diagram-wrap" class="exam-q-diagram-wrap hidden">
+            <img id="exam-q-diagram-img" class="exam-q-diagram-img" alt="Question diagram">
+          </div>
+
+          <div id="exam-options-list" class="exam-options-list" role="radiogroup" aria-label="Answer Options"></div>
+        </div>
+
+        <!-- Sticky Bottom Controls -->
+        <div id="exam-action-bar" class="exam-action-bar no-print">
+          <div class="exam-action-group">
+            <button type="button" id="btn-q-prev" class="btn btn-outline">Previous</button>
+            <button type="button" id="btn-q-clear" class="btn btn-outline">Clear</button>
+          </div>
+          <div class="exam-action-group">
+            <button type="button" id="btn-q-mark-next" class="btn btn-purple-outline">Mark Review</button>
+            <button type="button" id="btn-q-save-mark" class="btn btn-purple">Save &amp; Mark</button>
+            <button type="button" id="btn-q-save-next" class="btn btn-success">Save &amp; Next</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Desktop Right-Hand Question Palette Sidebar (Hidden on Mobile <= 768px) -->
+      <aside id="exam-sidebar" class="exam-sidebar no-print" aria-label="Question Palette">
+        <div class="sidebar-stats-grid">
+          <div class="sidebar-stat">
+            <span id="palette-count-answered" class="q-pill state-answered">0</span>
+            <span class="sidebar-stat-label">Answered</span>
+          </div>
+          <div class="sidebar-stat">
+            <span id="palette-count-not-answered" class="q-pill state-not_answered">0</span>
+            <span class="sidebar-stat-label">Not Answered</span>
+          </div>
+          <div class="sidebar-stat">
+            <span id="palette-count-not-visited" class="q-pill state-not_visited">0</span>
+            <span class="sidebar-stat-label">Not Visited</span>
+          </div>
+          <div class="sidebar-stat">
+            <span id="palette-count-marked" class="q-pill state-marked">0</span>
+            <span class="sidebar-stat-label">Marked</span>
+          </div>
+          <div class="sidebar-stat sidebar-stat-wide">
+            <span id="palette-count-answered-marked" class="q-pill state-answered_marked">0</span>
+            <span class="sidebar-stat-label">Answered &amp; Marked</span>
+          </div>
+        </div>
+
+        <div class="sidebar-section-header">
+          <span id="exam-sidebar-section-title">Question Palette</span>
+        </div>
+
+        <div id="exam-desktop-palette-grid" class="desktop-palette-grid"></div>
+
+        <div class="sidebar-footer">
+          <button type="button" id="btn-exam-submit-sidebar" class="btn btn-danger btn-block">Submit Final Test</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mobile Bottom Scrollable Question Number Dock (Shown on Mobile <= 768px) -->
+    <div id="exam-mobile-dock" class="exam-mobile-dock no-print" aria-label="Mobile Question Number Strip">
+      <div id="exam-mobile-palette-strip" class="mobile-palette-strip"></div>
+      <button type="button" id="btn-mobile-grid-toggle" class="mobile-grid-toggle" aria-expanded="false" title="Open full question grid">
+        All
+      </button>
+    </div>
+
+    <!-- Optional Mobile Quick-Grid Bottom Drawer -->
+    <div id="exam-mobile-grid-drawer" class="mobile-drawer hidden no-print" role="dialog" aria-modal="true" aria-label="All Questions in Section">
+      <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop"></div>
+      <div class="mobile-drawer-sheet">
+        <div class="mobile-drawer-header">
+          <h3 id="mobile-drawer-title" class="mobile-drawer-title">Questions</h3>
+          <button type="button" id="btn-mobile-grid-close" class="btn btn-outline btn-xs">Close</button>
+        </div>
+        <div class="mobile-drawer-counts" id="mobile-drawer-counts"></div>
+        <div id="exam-mobile-drawer-grid" class="desktop-palette-grid"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ====================================================================
+       VIEW 5: INTERACTIVE & PRINTABLE 2-STAGE PDF SCORECARD
+       Page 1 : Candidate Name, Age, Target Exam, Mastery & Section Summary
+       Page 2+: Color-Coded Answer Sheet (Green = Correct, Red = Wrong)
+       ==================================================================== -->
+  <section id="view-scorecard" class="app-view hidden">
+    <header class="site-header no-print">
+      <div class="container header-inner">
+        <div class="brand-block">
+          <button type="button" id="btn-scorecard-back" class="btn btn-header-ghost btn-sm">Back</button>
+          <h2 class="header-page-title">Official Practice Scorecard</h2>
+        </div>
+        <div class="header-right">
+          <button type="button" id="btn-scorecard-open-profile" class="btn btn-header-ghost btn-sm hidden">Open Profile</button>
+          <button type="button" id="btn-print-scorecard" class="btn btn-profile-top btn-sm">Print / Save PDF</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="scorecard-printable" class="container scorecard-main">
+      <!-- ==================== PDF PAGE 1: METADATA & SUMMARY ==================== -->
+      <div id="scorecard-page-1" class="print-page-1">
+        <div class="card scorecard-header-card">
+          <div class="sc-title-row">
+            <div>
+              <div id="sc-portal-name" class="sc-portal-eyebrow">NEET CBT PRACTICE PORTAL — OFFICIAL SCORECARD</div>
+              <h1 id="sc-test-title" class="sc-test-title">Test Name</h1>
+              <div id="sc-chapter-meta" class="sc-chapter-meta"></div>
+            </div>
+            <div class="sc-ref-box">
+              <div><span class="meta-label">Submission ID</span> <strong id="sc-submission-id">--</strong></div>
+              <div><span class="meta-label">Submitted (IST)</span> <strong id="sc-submitted-ist">--</strong></div>
+            </div>
+          </div>
+
+          <!-- Newly Mastered Highlight (Shown when new questions graduate to Correct) -->
+          <div id="sc-newly-mastered-banner" class="sc-mastery-banner hidden"></div>
+
+          <!-- Revision Evaluation Transition Summary (Shown after Revision Evaluate) -->
+          <div id="sc-revision-summary-box" class="sc-revision-summary hidden"></div>
+
+          <!-- Candidate Metadata -->
+          <div class="sc-meta-grid">
+            <div class="sc-meta-cell">
+              <span class="meta-label">Candidate Name</span>
+              <strong id="sc-student-name">--</strong>
+            </div>
+            <div class="sc-meta-cell">
+              <span class="meta-label">Age</span>
+              <strong id="sc-student-age">--</strong>
+            </div>
+            <div class="sc-meta-cell">
+              <span class="meta-label">Target Exam</span>
+              <strong id="sc-student-exam">--</strong>
+            </div>
+            <div class="sc-meta-cell">
+              <span class="meta-label">Time Taken</span>
+              <strong id="sc-time-taken">--</strong>
+            </div>
+            <div class="sc-meta-cell">
+              <span class="meta-label">Marking Scheme</span>
+              <strong id="sc-marking-scheme">+4 / -1</strong>
+            </div>
+          </div>
+
+          <!-- Score Hero Row -->
+          <div class="sc-hero-row">
+            <div class="sc-hero-box sc-hero-primary">
+              <span class="sc-hero-label">Total Marks Obtained</span>
+              <strong id="sc-marks-display" class="sc-hero-value">0 / 0</strong>
+            </div>
+            <div class="sc-hero-box">
+              <span class="sc-hero-label">Overall Score %</span>
+              <strong id="sc-percentage-display" class="sc-hero-value">0%</strong>
+            </div>
+            <div class="sc-hero-box">
+              <span class="sc-hero-label">Accuracy (Attempted)</span>
+              <strong id="sc-accuracy-display" class="sc-hero-value">0%</strong>
+            </div>
+          </div>
+
+          <!-- Attempted / Correct / Wrong / Left -->
+          <div class="sc-counts-grid">
+            <div class="sc-count-box sc-count-attempted">
+              <span class="sc-count-num" id="sc-stat-attempted">0</span>
+              <span class="sc-count-label">Attempted</span>
+            </div>
+            <div class="sc-count-box sc-count-correct">
+              <span class="sc-count-num" id="sc-stat-correct">0</span>
+              <span class="sc-count-label">Correct</span>
+            </div>
+            <div class="sc-count-box sc-count-wrong">
+              <span class="sc-count-num" id="sc-stat-wrong">0</span>
+              <span class="sc-count-label">Wrong</span>
+            </div>
+            <div class="sc-count-box sc-count-left">
+              <span class="sc-count-num" id="sc-stat-unattempted">0</span>
+              <span class="sc-count-label">Left / Unattempted</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section-Wise Breakdown Table -->
+        <div class="card sc-section-card">
+          <h3 class="card-heading">Section-Wise Performance Breakdown</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Section</th>
+                  <th>Total Qs</th>
+                  <th>Attempted</th>
+                  <th class="text-green">Correct</th>
+                  <th class="text-red">Wrong</th>
+                  <th>Left</th>
+                  <th>Marks</th>
+                </tr>
+              </thead>
+              <tbody id="sc-section-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PDF PAGE 2+: COLOR-CODED ANSWER SHEET ==================== -->
+      <div id="scorecard-page-2" class="print-page-2">
+        <div class="sc-sheet-header">
+          <div>
+            <h2 class="sc-sheet-title">Detailed Answer Sheet</h2>
+            <p class="sc-sheet-legend">
+              <span class="legend-dot dot-green"></span> Green = Correct
+              <span class="legend-dot dot-red"></span> Red = Wrong
+              <span class="legend-dot dot-neutral"></span> Gray = Unattempted
+            </p>
+          </div>
+          <div id="sc-sheet-filters" class="filter-tabs no-print">
+            <button type="button" class="filter-tab active" data-sc-filter="all">All</button>
+            <button type="button" class="filter-tab" data-sc-filter="correct">Correct</button>
+            <button type="button" class="filter-tab" data-sc-filter="wrong">Wrong</button>
+            <button type="button" class="filter-tab" data-sc-filter="unattempted">Left</button>
+          </div>
+        </div>
+
+        <div id="sc-review-disabled-msg" class="card empty-state hidden">
+          <h3>Detailed Answer Sheet Hidden</h3>
+          <p>The administrator has disabled public answer-sheet review for this practice test.</p>
+        </div>
+
+        <div id="sc-answer-sheet-list" class="sc-answer-sheet-list"></div>
+      </div>
+    </main>
+  </section>
+
+
+  <!-- ====================================================================
+       VIEW 6: 4-TAB ADMIN PANEL
+       Tab 1: Permanent NEET 2027 Question Bank (JSON Import + Visual/Diagrams)
+       Tab 2: Permanent Fixed Chapter Tests (Auto-Split or Custom Ranges)
+       Tab 3: Topic-Balanced Random Test Scheduler (Deletable Anytime)
+       Tab 4: Student Results, Profiles & Printable PDF Scorecards
+       ==================================================================== -->
+  <section id="view-admin" class="app-view hidden no-print">
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand-block">
+          <button type="button" id="btn-admin-home" class="btn btn-header-ghost btn-sm">Back to Portal</button>
+          <h2 class="header-page-title">Administrator Dashboard</h2>
+        </div>
+        <div class="header-right">
+          <div class="ist-clock-box">
+            <span class="ist-dot" aria-hidden="true"></span>
+            <span id="admin-ist-clock" class="ist-clock-text">--:--:-- IST</span>
+          </div>
+          <button type="button" id="btn-admin-logout" class="btn btn-danger btn-sm hidden">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <!-- Admin Login Box -->
+      <div id="admin-login-box" class="card admin-login-card">
+        <h2 class="card-heading">Administrator Sign In</h2>
+        <p class="card-subtext">Enter the secret passphrase stored in your private Google Apps Script Properties. Sessions exist strictly in temporary RAM.</p>
+
+        <form id="form-admin-login" class="stack-form" novalidate>
+          <div class="form-group">
+            <label for="input-admin-password" class="form-label">Admin Passphrase</label>
+            <input type="password" id="input-admin-password" class="form-input" placeholder="Enter admin passphrase" autocomplete="off" required>
+          </div>
+          <div id="admin-login-error" class="form-error hidden" role="alert"></div>
+          <button type="submit" id="btn-admin-login-submit" class="btn btn-primary btn-block">Sign In</button>
+        </form>
+      </div>
+
+      <!-- Authenticated Admin Workspace -->
+      <div id="admin-workspace" class="hidden">
+        <!-- Live Admin KPI Strip -->
+        <div class="admin-stats-bar">
+          <div class="admin-stat-card">
+            <span class="meta-label">Permanent Question Bank</span>
+            <strong id="admin-stat-bank-total" class="admin-stat-val">0</strong>
+            <span id="admin-stat-bank-subjects" class="admin-stat-sub">PHY 0 | CHE 0 | BIO 0</span>
+          </div>
+          <div class="admin-stat-card">
+            <span class="meta-label">Fixed Chapter Tests</span>
+            <strong id="admin-stat-fixed-sets" class="admin-stat-val">0</strong>
+            <span class="admin-stat-sub">Permanent sets</span>
+          </div>
+          <div class="admin-stat-card">
+            <span class="meta-label">Random Scheduled Tests</span>
+            <strong id="admin-stat-random-tests" class="admin-stat-val">0</strong>
+            <span class="admin-stat-sub">Deletable anytime</span>
+          </div>
+          <div class="admin-stat-card">
+            <span class="meta-label">Profiles / Submissions</span>
+            <strong id="admin-stat-submissions" class="admin-stat-val">0</strong>
+            <span id="admin-stat-profiles" class="admin-stat-sub">0 Profiles</span>
+          </div>
+          <div class="admin-stat-card">
+            <span class="meta-label">Live / Expired Sessions</span>
+            <div class="admin-stat-action-row">
+              <strong id="admin-stat-active" class="admin-stat-val">0</strong>
+              <span class="admin-stat-sub">Exp: <strong id="admin-stat-expired">0</strong></span>
+              <button type="button" id="btn-admin-finalize-expired" class="btn btn-outline btn-xs">Finalize</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Admin Navigation Tabs -->
+        <div id="admin-nav-tabs" class="admin-tabs" role="tablist">
+          <button type="button" class="admin-tab active" data-admin-tab="bank" role="tab" aria-selected="true">1. Question Bank (Permanent)</button>
+          <button type="button" class="admin-tab" data-admin-tab="fixed" role="tab" aria-selected="false">2. Fixed Chapter Tests</button>
+          <button type="button" class="admin-tab" data-admin-tab="random" role="tab" aria-selected="false">3. Schedule Random Tests</button>
+          <button type="button" class="admin-tab" data-admin-tab="results" role="tab" aria-selected="false">4. Student Results &amp; PDFs</button>
+        </div>
+
+        <!-- ================= ADMIN TAB 1: PERMANENT QUESTION BANK ================= -->
+        <div id="admin-panel-bank" class="admin-tab-panel">
+          <div class="card admin-q-toolbar-card">
+            <div class="admin-q-toolbar">
+              <!-- Searchable NEET 2027 Chapter Combobox -->
+              <div class="form-group grow">
+                <label for="input-combo-bank-chapter" class="form-label">Select Official NEET 2027 Chapter <span class="req">*</span></label>
+                <div id="combo-bank-chapter" class="combobox-wrap">
+                  <input type="text" id="input-combo-bank-chapter" class="form-input" placeholder="Type to search NEET 2027 chapter (e.g., Cell, Optics, GOC)..." autocomplete="off">
+                  <input type="hidden" id="val-combo-bank-chapter" value="">
+                  <div id="list-combo-bank-chapter" class="combobox-dropdown hidden" role="listbox"></div>
+                </div>
+              </div>
+
+              <div class="q-mode-switcher">
+                <button type="button" id="btn-bank-mode-json" class="btn btn-primary btn-sm">JSON Bulk Importer</button>
+                <button type="button" id="btn-bank-mode-visual" class="btn btn-outline btn-sm">Visual Editor &amp; Diagrams</button>
+              </div>
+            </div>
+
+            <p id="admin-bank-chapter-meta" class="card-subtext">Select any NEET 2027 chapter above to append questions to its permanent bank or attach diagrams.</p>
+            <div id="admin-bank-topics-row" class="section-chips-row"></div>
+          </div>
+
+          <!-- Sub-Panel A: Permanent Bank JSON Bulk Importer -->
+          <div id="admin-bank-json-panel" class="card">
+            <div class="card-header-row wrap-row">
+              <div>
+                <h3 class="card-heading">Append Questions to Permanent Chapter Bank (JSON)</h3>
+                <p class="card-subtext">Bank questions are permanent and cannot be deleted. Include <code>"topic"</code> on every question for topic-balanced random tests. Supports <code>H_{2}SO_{4}</code>, <code>10^{-8}</code>, <code>frac(a, b)</code>, <code>sqrt(x)</code>, and sealed diagrams.</p>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="btn-open-ai-prompt" class="btn btn-secondary btn-sm">Photo-to-JSON Prompt</button>
+                <button type="button" id="btn-load-sample-json" class="btn btn-outline btn-sm">Load Sample JSON</button>
+                <label for="input-json-file" class="btn btn-outline btn-sm file-btn-label">Upload .json File</label>
+                <input type="file" id="input-json-file" class="visually-hidden" accept=".json,application/json">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="admin-json-input" class="form-label">JSON Payload (Array or <code>{"questions": [...]}</code> or <code>{"sections": [...]}</code>)</label>
+              <textarea id="admin-json-input" class="form-textarea code-textarea" rows="12" placeholder='{"questions": [{"topic": "Prokaryotic Cells", "text": "...", "options": {"A": "...", "B": "...", "C": "...", "D": "..."}, "correct": "A", "diagram": "", "explanation": ""}]}'></textarea>
+            </div>
+
+            <div id="admin-json-errors" class="form-error hidden" role="alert"></div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-validate-json" class="btn btn-secondary">1. Validate &amp; Preview</button>
+              <button type="button" id="btn-commit-json" class="btn btn-success" disabled>2. Append to Permanent Bank</button>
+            </div>
+
+            <div id="admin-json-preview" class="json-preview-box hidden"></div>
+          </div>
+
+          <!-- Sub-Panel B: Visual Bank Editor & Local Canvas Diagram Uploader (Non-Destructive) -->
+          <div id="admin-bank-visual-panel" class="card hidden">
+            <div class="card-header-row wrap-row">
+              <div>
+                <h3 class="card-heading">Permanent Chapter Bank — Visual Editor &amp; Diagrams</h3>
+                <p class="card-subtext">Edit text, assign topics, or attach a cropped book photo (compressed locally in browser RAM) to any question. Permanent questions cannot be deleted.</p>
+              </div>
+              <button type="button" id="btn-bank-reload-visual" class="btn btn-outline btn-sm">Reload Questions</button>
+            </div>
+
+            <div class="results-toolbar">
+              <div class="form-group">
+                <label for="admin-bank-topic-filter" class="form-label">Filter by Topic</label>
+                <select id="admin-bank-topic-filter" class="form-select">
+                  <option value="">All Topics</option>
+                </select>
+              </div>
+              <div class="form-group grow">
+                <label for="admin-bank-q-search" class="form-label">Search Question Text / Q#</label>
+                <input type="search" id="admin-bank-q-search" class="form-input" placeholder="Search by question number or keyword...">
+              </div>
+            </div>
+
+            <!-- Single hidden file input for local Canvas diagram compression -->
+            <input type="file" id="input-diagram-file" class="visually-hidden" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml">
+
+            <div id="admin-visual-questions-list" class="visual-q-list"></div>
+          </div>
+        </div>
+
+        <!-- ================= ADMIN TAB 2: PERMANENT FIXED CHAPTER TESTS ================= -->
+        <div id="admin-panel-fixed" class="admin-tab-panel hidden">
+          <div class="admin-two-col">
+            <div class="card">
+              <h3 class="card-heading">Configure Permanent Fixed Chapter Tests</h3>
+              <p class="card-subtext">Divide a chapter's permanent Question Bank into fixed predefined tests (e.g., 250 questions split into 100, 100, 50). These appear permanently inside every student's Profile Chapter Tree.</p>
+
+              <form id="form-admin-fixed-sets" class="stack-form" novalidate>
+                <div class="form-group">
+                  <label for="input-combo-fixed-chapter" class="form-label">Select Official NEET 2027 Chapter <span class="req">*</span></label>
+                  <div id="combo-fixed-chapter" class="combobox-wrap">
+                    <input type="text" id="input-combo-fixed-chapter" class="form-input" placeholder="Type to search NEET 2027 chapter..." autocomplete="off">
+                    <input type="hidden" id="val-combo-fixed-chapter" value="">
+                    <div id="list-combo-fixed-chapter" class="combobox-dropdown hidden" role="listbox"></div>
+                  </div>
+                </div>
+
+                <p id="admin-fixed-chapter-meta" class="card-subtext">Select a chapter to view its Bank question count.</p>
+
+                <div class="form-group">
+                  <label for="admin-fixed-mode" class="form-label">Division Mode</label>
+                  <select id="admin-fixed-mode" class="form-select">
+                    <option value="auto_split">Auto-Split by Test Sizes (e.g., 100, 100, 50)</option>
+                    <option value="custom">Custom Question Number Ranges (e.g., Q1–Q100)</option>
+                  </select>
+                </div>
+
+                <!-- Auto-Split Input -->
+                <div id="admin-fixed-autosplit-box" class="form-group">
+                  <label for="admin-fixed-splits" class="form-label">Questions per Fixed Test (Comma-Separated)</label>
+                  <input type="text" id="admin-fixed-splits" class="form-input" value="100, 100, 50" placeholder="e.g., 100, 100, 50">
+                </div>
+
+                <!-- Custom Range Builder -->
+                <div id="admin-fixed-custom-box" class="section-builder-box hidden">
+                  <div class="card-header-row">
+                    <label class="form-label">Custom Fixed Test Ranges</label>
+                    <button type="button" id="btn-fixed-add-custom-row" class="btn btn-outline btn-xs">Add Set</button>
+                  </div>
+                  <div id="admin-fixed-custom-rows" class="admin-sections-list"></div>
+                </div>
+
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label for="admin-fixed-duration" class="form-label">Time Limit (Min)</label>
+                    <input type="number" id="admin-fixed-duration" class="form-input" value="60" min="1" max="600" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="admin-fixed-pos-marks" class="form-label">Marks (+ Correct)</label>
+                    <input type="number" id="admin-fixed-pos-marks" class="form-input" value="4" min="0.25" max="100" step="0.25" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="admin-fixed-neg-marks" class="form-label">Negative (- Wrong)</label>
+                    <input type="number" id="admin-fixed-neg-marks" class="form-input" value="1" min="0" max="100" step="0.25" required>
+                  </div>
+                </div>
+
+                <div class="checkbox-stack">
+                  <label class="checkbox-inline" for="admin-fixed-allow-review">
+                    <input type="checkbox" id="admin-fixed-allow-review" checked>
+                    <span>Allow students to view &amp; print Green/Red answer sheet after submission</span>
+                  </label>
+                  <label class="checkbox-inline" for="admin-fixed-strict-nta">
+                    <input type="checkbox" id="admin-fixed-strict-nta">
+                    <span>Strict NTA Save Mode (require Save &amp; Next before jumping)</span>
+                  </label>
+                </div>
+
+                <div id="admin-fixed-error" class="form-error hidden" role="alert"></div>
+
+                <button type="submit" id="btn-save-fixed-sets" class="btn btn-primary btn-block">Save Permanent Fixed Tests</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3 class="card-heading">Active Permanent Fixed Chapter Tests</h3>
+                <button type="button" id="btn-admin-refresh-fixed" class="btn btn-outline btn-xs">Refresh</button>
+              </div>
+              <div id="admin-fixed-sets-list" class="admin-tests-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= ADMIN TAB 3: TOPIC-BALANCED RANDOM TEST SCHEDULER ================= -->
+        <div id="admin-panel-random" class="admin-tab-panel hidden">
+          <div class="admin-two-col">
+            <div class="card">
+              <div class="card-header-row">
+                <h3 id="admin-random-form-heading" class="card-heading">Schedule Topic-Balanced Random Test</h3>
+                <button type="button" id="btn-reset-random-form" class="btn btn-outline btn-xs">New Blank</button>
+              </div>
+              <p class="card-subtext">Randomly samples questions proportionally across every topic of the chosen NEET 2027 chapter's Permanent Bank. Results automatically route to that chapter in every student's Profile.</p>
+
+              <form id="form-admin-random-test" class="stack-form" novalidate>
+                <input type="hidden" id="admin-random-test-id" value="">
+
+                <div class="form-group">
+                  <label for="input-combo-random-chapter" class="form-label">Official NEET 2027 Chapter <span class="req">*</span></label>
+                  <div id="combo-random-chapter" class="combobox-wrap">
+                    <input type="text" id="input-combo-random-chapter" class="form-input" placeholder="Type to search NEET 2027 chapter..." autocomplete="off">
+                    <input type="hidden" id="val-combo-random-chapter" value="">
+                    <div id="list-combo-random-chapter" class="combobox-dropdown hidden" role="listbox"></div>
+                  </div>
+                </div>
+
+                <p id="admin-random-chapter-meta" class="card-subtext">Select a chapter to see available questions &amp; topics in its Bank.</p>
+
+                <div class="form-group">
+                  <label for="admin-random-title" class="form-label">Test Title <span class="req">*</span></label>
+                  <input type="text" id="admin-random-title" class="form-input" placeholder="e.g., Cell: The Unit of Life — Evening Live Quiz" maxlength="180" required>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="admin-random-qcount" class="form-label">Number of Random Questions <span class="req">*</span></label>
+                    <input type="number" id="admin-random-qcount" class="form-input" value="50" min="1" max="500" required>
+                    <div class="preset-btns">
+                      <button type="button" class="btn btn-outline btn-xs" data-qcount-preset="50">50</button>
+                      <button type="button" class="btn btn-outline btn-xs" data-qcount-preset="70">70</button>
+                      <button type="button" class="btn btn-outline btn-xs" data-qcount-preset="100">100</button>
+                      <button type="button" class="btn btn-outline btn-xs" data-qcount-preset="all">All</button>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="admin-random-status" class="form-label">Status</label>
+                    <select id="admin-random-status" class="form-select">
+                      <option value="active">Active (Visible to Students)</option>
+                      <option value="draft">Draft (Hidden)</option>
+                      <option value="closed">Closed (Archived)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="admin-random-mode" class="form-label">Scheduling Mode (IST)</label>
+                  <select id="admin-random-mode" class="form-select">
+                    <option value="anytime">Anytime (Always Open + Time Limit)</option>
+                    <option value="window">Scheduled Window (Start to End IST)</option>
+                    <option value="strict">Strict Exam Hall (Fixed Start IST)</option>
+                  </select>
+                </div>
+
+                <div id="admin-schedule-time-row" class="form-row-2 hidden">
+                  <div id="admin-start-time-group" class="form-group">
+                    <label for="admin-random-start-ist" class="form-label">Start Date &amp; Time (IST) <span class="req">*</span></label>
+                    <input type="datetime-local" id="admin-random-start-ist" class="form-input">
+                  </div>
+
+                  <div id="admin-end-time-group" class="form-group">
+                    <label for="admin-random-end-ist" class="form-label">Window Close Time (IST) <span class="req">*</span></label>
+                    <input type="datetime-local" id="admin-random-end-ist" class="form-input">
+                  </div>
+                </div>
+
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label for="admin-random-duration" class="form-label">Time Limit (Min) <span class="req">*</span></label>
+                    <input type="number" id="admin-random-duration" class="form-input" value="60" min="1" max="600" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="admin-random-pos-marks" class="form-label">Marks (+ Correct)</label>
+                    <input type="number" id="admin-random-pos-marks" class="form-input" value="4" min="0.25" max="100" step="0.25" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="admin-random-neg-marks" class="form-label">Negative (- Wrong)</label>
+                    <input type="number" id="admin-random-neg-marks" class="form-input" value="1" min="0" max="100" step="0.25" required>
+                  </div>
+                </div>
+
+                <div class="checkbox-stack">
+                  <label class="checkbox-inline" for="admin-random-allow-review">
+                    <input type="checkbox" id="admin-random-allow-review" checked>
+                    <span>Allow students to view &amp; print Green/Red answer sheet after submission</span>
+                  </label>
+                  <label class="checkbox-inline" for="admin-random-strict-nta">
+                    <input type="checkbox" id="admin-random-strict-nta">
+                    <span>Strict NTA Save Mode (require Save &amp; Next before jumping)</span>
+                  </label>
+                  <label id="admin-random-reselect-wrap" class="checkbox-inline hidden" for="admin-random-reselect">
+                    <input type="checkbox" id="admin-random-reselect">
+                    <span>Re-roll a fresh random set of topic-balanced questions when updating</span>
+                  </label>
+                </div>
+
+                <div id="admin-random-error" class="form-error hidden" role="alert"></div>
+
+                <button type="submit" id="btn-save-random-test" class="btn btn-primary btn-block">Generate &amp; Schedule Random Test</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3 class="card-heading">Scheduled Random Tests</h3>
+                <button type="button" id="btn-admin-refresh-dashboard" class="btn btn-outline btn-xs">Refresh</button>
+              </div>
+              <p class="card-subtext">Deleting a scheduled random test never deletes Bank questions and never removes any student result or scorecard.</p>
+              <div id="admin-random-tests-list" class="admin-tests-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= ADMIN TAB 4: STUDENT RESULTS & PDF SCORECARDS ================= -->
+        <div id="admin-panel-results" class="admin-tab-panel hidden">
+          <div class="card">
+            <div class="results-toolbar">
+              <div class="form-group">
+                <label for="admin-res-chapter-filter" class="form-label">Filter by Chapter</label>
+                <select id="admin-res-chapter-filter" class="form-select">
+                  <option value="">All Chapters</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="admin-res-type-filter" class="form-label">Test Type</label>
+                <select id="admin-res-type-filter" class="form-select">
+                  <option value="">All Types</option>
+                  <option value="fixed">Fixed Chapter Test</option>
+                  <option value="scheduled">Scheduled Random Test</option>
+                  <option value="revision">Revision Evaluation</option>
+                </select>
+              </div>
+
+              <div class="form-group grow">
+                <label for="admin-res-search" class="form-label">Search Student / Test</label>
+                <input type="search" id="admin-res-search" class="form-input" placeholder="Type name, exam, or test title...">
+              </div>
+
+              <div class="btn-row align-end">
+                <button type="button" id="btn-admin-res-refresh" class="btn btn-outline btn-sm">Refresh</button>
+                <button type="button" id="btn-admin-export-csv" class="btn btn-secondary btn-sm">Export CSV</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Submitted (IST)</th>
+                    <th>Student</th>
+                    <th>Chapter</th>
+                    <th>Test / Type</th>
+                    <th>Att.</th>
+                    <th class="text-green">Correct</th>
+                    <th class="text-red">Wrong</th>
+                    <th>Left</th>
+                    <th>Marks</th>
+                    <th>Acc.</th>
+                    <th>Scorecard</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-results-table-body"></tbody>
+              </table>
+            </div>
+
+            <div id="admin-results-empty" class="empty-state hidden">
+              <p>No student submissions match the current filter.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+
+  <!-- ====================================================================
+       ACCESSIBLE MODALS (ZERO NATIVE alert() / confirm())
+       ==================================================================== -->
+
+  <!-- Modal 1: Submit Test / Evaluate Revision Confirmation -->
+  <div id="modal-submit-confirm" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modal-submit-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box">
+      <h3 id="modal-submit-title" class="modal-title">Submit Practice Test?</h3>
+      <p id="modal-submit-desc" class="modal-desc">Review your section-wise question status before final submission. Once submitted, your responses cannot be changed.</p>
+
+      <div class="table-wrap">
+        <table class="data-table compact-table">
+          <thead>
+            <tr>
+              <th>Section</th>
+              <th>Total</th>
+              <th>Answered</th>
+              <th>Not Ans.</th>
+              <th>Marked</th>
+              <th>Not Visited</th>
+            </tr>
+          </thead>
+          <tbody id="modal-submit-summary-body"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-modal-submit-cancel" class="btn btn-outline">Resume</button>
+        <button type="button" id="btn-modal-submit-confirm" class="btn btn-danger">Confirm Final Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Weak-Signal / Network Drop Submit Retry -->
+  <div id="modal-submit-retry" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modal-retry-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box">
+      <h3 id="modal-retry-title" class="modal-title">Connection Interrupted</h3>
+      <p id="modal-retry-msg" class="modal-desc">Your answers are safely held on this screen. Check your internet connection and tap Retry to finish submitting.</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-modal-retry-submit" class="btn btn-primary">Retry Submit Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Live Exam Takers Accountability Overlay (Non-Exiting inside CBT Mode) -->
+  <div id="modal-live-takers" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modal-live-title">
+    <div class="modal-backdrop" id="modal-live-backdrop"></div>
+    <div class="modal-box">
+      <div class="card-header-row">
+        <div>
+          <h3 id="modal-live-title" class="modal-title">Live Exam Takers</h3>
+          <p class="modal-desc compact-desc">Candidates currently attempting this test in real time. Your timer continues uninterrupted.</p>
+        </div>
+        <button type="button" id="btn-live-takers-refresh" class="btn btn-outline btn-xs">Refresh</button>
+      </div>
+
+      <div id="modal-live-takers-list" class="live-takers-list"></div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-live-takers-close" class="btn btn-primary">Back to Exam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Photo-to-JSON Prompt Helper (Zero Clipboard Permissions Needed) -->
+  <div id="modal-ai-prompt" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modal-prompt-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box modal-box-lg">
+      <div class="card-header-row">
+        <h3 id="modal-prompt-title" class="modal-title">Book Photo to Bank JSON Prompt</h3>
+        <button type="button" id="btn-modal-prompt-close" class="btn btn-outline btn-xs">Close</button>
+      </div>
+      <p class="modal-desc">Upload 2–3 clear photos of your NEET question bank pages with this prompt. Paste the output into Tab 1 (Permanent Question Bank) to import with topics, science symbols, and optional SVG diagrams.</p>
+      <textarea id="textarea-ai-prompt" class="form-textarea code-textarea" rows="14" readonly></textarea>
+      <div class="modal-actions">
+        <button type="button" id="btn-modal-prompt-select" class="btn btn-secondary">Select All Text</button>
+        <button type="button" id="btn-modal-prompt-done" class="btn btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Generic Confirmation Modal -->
+  <div id="modal-confirm" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box">
+      <h3 id="modal-confirm-title" class="modal-title">Confirm Action</h3>
+      <p id="modal-confirm-msg" class="modal-desc"></p>
+      <div class="modal-actions">
+        <button type="button" id="btn-modal-confirm-cancel" class="btn btn-outline">Cancel</button>
+        <button type="button" id="btn-modal-confirm-ok" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
